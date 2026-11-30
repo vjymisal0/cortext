@@ -14,6 +14,7 @@ import {
 	home as homeIcon,
 	lock,
 	moreVertical,
+	people as peopleIcon,
 	plus,
 	starEmpty,
 	starFilled,
@@ -24,6 +25,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 
 import { collectionIcon } from '../cortextIcons';
 import FrozenBadge from '../FrozenBadge';
+import { openDocumentVisibility } from '../DocumentVisibilityHost';
 import { useDocumentActions, useDocumentRecord } from '../../documents';
 import { useSurfaceFocusIntent } from '../SurfaceFocusContext';
 
@@ -495,6 +497,18 @@ export default function DocumentRow( {
 										{ __( 'Duplicate', 'cortext' ) }
 									</MenuItem>
 									<MenuItem
+										icon={ peopleIcon }
+										onClick={ () => {
+											openDocumentVisibility( recordId );
+											onClose();
+										} }
+									>
+										{ __(
+											'Who can see this document?',
+											'cortext'
+										) }
+									</MenuItem>
+									<MenuItem
 										icon={ archiveIcon }
 										onClick={ () => {
 											archive( record ).catch(
@@ -538,7 +552,6 @@ export default function DocumentRow( {
 							</>
 						) }
 					/>
-
 					{ /* Drop zones overlay the row. pointer-events are off
 					     so they don't block clicks when idle. */ }
 					<div

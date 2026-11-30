@@ -15,12 +15,14 @@ import {
 	chevronUp,
 	closeSmall,
 	pencil,
+	people as peopleIcon,
 	pin,
 	seen,
 	unseen,
 } from '@wordpress/icons';
 
 import BacklinksToolbarButton from './BacklinksToolbarButton';
+import { openDocumentVisibility } from './DocumentVisibilityHost';
 import DocumentEditedInfo from './DocumentEditedInfo';
 import FrozenBadge from './FrozenBadge';
 
@@ -243,6 +245,19 @@ function DetailShell( {
 						</div>
 					) : null }
 					<BacklinksToolbarButton documentId={ documentId } />
+					<div className="cortext-row-detail__toolbar-group">
+						<Button
+							className="cortext-row-detail__toolbar-button cortext-row-detail__toolbar-button--icon"
+							icon={ peopleIcon }
+							label={ __(
+								'Who can see this document?',
+								'cortext'
+							) }
+							onClick={ () =>
+								openDocumentVisibility( documentId )
+							}
+						/>
+					</div>
 					<div className="cortext-row-detail__toolbar-group cortext-row-detail__toolbar-group--end">
 						<DocumentEditedInfo
 							postId={ documentId }

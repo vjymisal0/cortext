@@ -15,6 +15,7 @@ import {
 	box as archiveIcon,
 	copy,
 	lock,
+	people as peopleIcon,
 	starEmpty,
 	starFilled,
 	trash,
@@ -128,6 +129,7 @@ import {
 } from '../documents/actions';
 import { duplicateDocumentRecord } from '../documents/mutations';
 import { canEditRow } from '../documents/readOnly';
+import { openDocumentVisibility } from './DocumentVisibilityHost';
 import {
 	afterDocumentTrash,
 	applyInvalidationPack,
@@ -1722,6 +1724,14 @@ export default function CollectionDataViews( {
 			disabled: areFavoriteActionsDisabled,
 			isEligible: ( item ) => canEditRow( item ) && isRowFavorite( item ),
 			callback: ( items ) => toggleRowFavorite( items?.[ 0 ] ),
+		} );
+		actions.push( {
+			id: 'row-visibility',
+			label: __( 'Who can see this document?', 'cortext' ),
+			icon: peopleIcon,
+			context: 'single',
+			isEligible: canEditRow,
+			callback: ( items ) => openDocumentVisibility( items?.[ 0 ]?.id ),
 		} );
 		actions.push( {
 			id: 'lock-row',
