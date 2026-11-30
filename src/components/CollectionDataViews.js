@@ -127,6 +127,7 @@ import {
 	unfreezeDocument,
 } from '../documents/actions';
 import { duplicateDocumentRecord } from '../documents/mutations';
+import { canEditRow } from '../documents/readOnly';
 import {
 	afterDocumentTrash,
 	applyInvalidationPack,
@@ -968,7 +969,9 @@ export default function CollectionDataViews( {
 
 	const requestOpenRow = useCallback(
 		( row ) => {
-			if ( ! row?.id ) {
+			// Opening loads the row for editing, so rows the user can't edit
+			// stay closed.
+			if ( ! row?.id || ! canEditRow( row ) ) {
 				return;
 			}
 			if ( String( row.id ) === String( openRowId ) ) {
@@ -1688,6 +1691,8 @@ export default function CollectionDataViews( {
 				label: ROW_DETAIL_MODE_OPEN_LABELS[ mode ],
 				icon: ROW_DETAIL_MODE_ICONS[ mode ],
 				context: 'single',
+				// Opening a row loads it for editing.
+				isEligible: canEditRow,
 				callback: ( items ) => openRowInMode( items?.[ 0 ], mode ),
 			} );
 		}
@@ -1696,6 +1701,7 @@ export default function CollectionDataViews( {
 			label: __( 'Duplicate', 'cortext' ),
 			icon: copy,
 			context: 'single',
+			isEligible: canEditRow,
 			callback: ( items ) => duplicateRow( items?.[ 0 ] ),
 		} );
 		actions.push( {
@@ -1704,7 +1710,8 @@ export default function CollectionDataViews( {
 			icon: starEmpty,
 			context: 'single',
 			disabled: areFavoriteActionsDisabled,
-			isEligible: ( item ) => ! isRowFavorite( item ),
+			isEligible: ( item ) =>
+				canEditRow( item ) && ! isRowFavorite( item ),
 			callback: ( items ) => toggleRowFavorite( items?.[ 0 ] ),
 		} );
 		actions.push( {
@@ -1713,7 +1720,7 @@ export default function CollectionDataViews( {
 			icon: starFilled,
 			context: 'single',
 			disabled: areFavoriteActionsDisabled,
-			isEligible: ( item ) => isRowFavorite( item ),
+			isEligible: ( item ) => canEditRow( item ) && isRowFavorite( item ),
 			callback: ( items ) => toggleRowFavorite( items?.[ 0 ] ),
 		} );
 		actions.push( {
@@ -1721,7 +1728,8 @@ export default function CollectionDataViews( {
 			label: __( 'Lock', 'cortext' ),
 			icon: lock,
 			context: 'single',
-			isEligible: ( item ) => ! item?.cortext_frozen,
+			isEligible: ( item ) =>
+				canEditRow( item ) && ! item?.cortext_frozen,
 			callback: ( items ) => toggleRowFreeze( items?.[ 0 ] ),
 		} );
 		actions.push( {
@@ -1729,7 +1737,8 @@ export default function CollectionDataViews( {
 			label: __( 'Unlock', 'cortext' ),
 			icon: unlock,
 			context: 'single',
-			isEligible: ( item ) => Boolean( item?.cortext_frozen ),
+			isEligible: ( item ) =>
+				canEditRow( item ) && Boolean( item?.cortext_frozen ),
 			callback: ( items ) => toggleRowFreeze( items?.[ 0 ] ),
 		} );
 		actions.push( {
@@ -1738,6 +1747,7 @@ export default function CollectionDataViews( {
 			icon: archiveIcon,
 			supportsBulk: true,
 			context: 'single',
+			isEligible: canEditRow,
 			callback: ( items ) =>
 				requestArchiveRows( items, {
 					clearSelectionOnSuccess: ( items?.length ?? 0 ) > 1,
@@ -1750,6 +1760,7 @@ export default function CollectionDataViews( {
 			isDestructive: true,
 			supportsBulk: true,
 			context: 'single',
+			isEligible: canEditRow,
 			callback: ( items ) =>
 				requestDeleteRows( items, {
 					clearSelectionOnSuccess: ( items?.length ?? 0 ) > 1,
