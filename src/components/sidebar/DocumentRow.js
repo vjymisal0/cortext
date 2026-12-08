@@ -6,20 +6,21 @@ import {
 	MenuItem,
 	TextControl,
 } from '@wordpress/components';
-import { useDispatch } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import {
 	box as archiveIcon,
 	chevronRight,
+	copy,
 	home as homeIcon,
 	lock,
 	moreVertical,
+	pencil,
 	plus,
 	starEmpty,
 	starFilled,
+	trash as trashIcon,
 	unlock,
 } from '@wordpress/icons';
-import { store as noticesStore } from '@wordpress/notices';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 
 import { collectionIcon } from '../cortextIcons';
@@ -92,7 +93,6 @@ export default function DocumentRow( {
 	const { rename, duplicate, archive, trash, freeze, unfreeze } =
 		useDocumentActions();
 	const isFrozen = Boolean( record.cortext_frozen );
-	const { createErrorNotice } = useDispatch( noticesStore );
 
 	const recordId = record.id;
 	const hasLoadedChildren = features.hierarchy && childNodes.length > 0;
@@ -433,7 +433,7 @@ export default function DocumentRow( {
 											: __( 'Set as home', 'cortext' ) }
 									</MenuItem>
 									<MenuItem
-										icon="edit"
+										icon={ pencil }
 										disabled={ isFrozen }
 										onClick={ () => {
 											startRename();
@@ -447,19 +447,7 @@ export default function DocumentRow( {
 										onClick={ () => {
 											( isFrozen ? unfreeze : freeze )(
 												record
-											).catch( ( error ) =>
-												createErrorNotice(
-													error?.message ??
-														__(
-															"Couldn't change the lock on this document.",
-															'cortext'
-														),
-													{
-														id: 'cortext-document-freeze',
-														type: 'snackbar',
-													}
-												)
-											);
+											).catch( () => {} );
 											onClose();
 										} }
 									>
@@ -468,7 +456,7 @@ export default function DocumentRow( {
 											: __( 'Lock', 'cortext' ) }
 									</MenuItem>
 									<MenuItem
-										icon="admin-page"
+										icon={ copy }
 										onClick={ () => {
 											duplicate( record );
 											onClose();
@@ -479,27 +467,14 @@ export default function DocumentRow( {
 									<MenuItem
 										icon={ archiveIcon }
 										onClick={ () => {
-											archive( record ).catch(
-												( error ) =>
-													createErrorNotice(
-														error?.message ??
-															__(
-																"Couldn't archive this document.",
-																'cortext'
-															),
-														{
-															id: 'cortext-document-archive-error',
-															type: 'snackbar',
-														}
-													)
-											);
+											archive( record ).catch( () => {} );
 											onClose();
 										} }
 									>
 										{ __( 'Archive', 'cortext' ) }
 									</MenuItem>
 									<MenuItem
-										icon="trash"
+										icon={ trashIcon }
 										isDestructive
 										onClick={ () => {
 											trash( record );
