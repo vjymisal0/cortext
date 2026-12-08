@@ -726,7 +726,9 @@ function TextLikeEditor( {
 	// in the input with an error instead of saving, which would empty the
 	// stored value.
 	const commit = () => {
-		if ( type !== 'number' ) {
+		// An untouched number goes through as stored: one that prints in
+		// exponent form, like 1e-7, wouldn't parse as typed text.
+		if ( type !== 'number' || local === value ) {
 			return onCommit( local );
 		}
 		const parsed = parseNumberPropertyValue( String( local ).trim() );
@@ -1216,6 +1218,8 @@ export default function EditableCell( {
 	const [ error, setError ] = useState( null );
 	const checkboxRef = useRef( null );
 	const cellRef = useRef( null );
+	// Counts editor closes, so a save can tell its editor is gone.
+	const editorSessionRef = useRef( 0 );
 
 	// A checkbox has no editor to close, so its save error goes away on a
 	// click outside the checkbox and its message, or on Escape.
@@ -1304,6 +1308,7 @@ export default function EditableCell( {
 			input?.focus();
 			clearEditRequest?.();
 		} else if ( ! isEditing ) {
+			setError( null );
 			setIsEditing( true );
 			clearEditRequest?.();
 		}
@@ -1350,7 +1355,13 @@ export default function EditableCell( {
 		return <span className="cortext-cell-readonly">{ display }</span>;
 	}
 
+	const openEditor = () => {
+		setError( null );
+		setIsEditing( true );
+	};
+
 	const closeEditor = () => {
+		editorSessionRef.current += 1;
 		setIsEditing( false );
 		setIsSaving( false );
 		setError( null );
@@ -1360,14 +1371,20 @@ export default function EditableCell( {
 	// Editors that save on each pick (multiselect, relation) call this
 	// directly: `value` lags behind their picks while saves are in flight,
 	// so `commit`'s no-change check could skip a save that's needed.
+	// A save that fails after its editor closed has nowhere to show, so its
+	// error is dropped instead of waiting for the next time the cell opens.
 	const save = async ( next ) => {
+		const session = editorSessionRef.current;
 		setIsSaving( true );
 		setError( null );
 		try {
 			await saveRowField( rowId, fieldId, next );
+			setError( null );
 			return true;
 		} catch ( err ) {
-			setError( err?.message ?? __( "Couldn't save.", 'cortext' ) );
+			if ( session === editorSessionRef.current ) {
+				setError( err?.message ?? __( "Couldn't save.", 'cortext' ) );
+			}
 			return false;
 		} finally {
 			setIsSaving( false );
@@ -1574,7 +1591,7 @@ export default function EditableCell( {
 				ariaLabel={ label }
 				className={ shellClassName }
 				disabled={ isEditing }
-				onActivate={ () => setIsEditing( true ) }
+				onActivate={ openEditor }
 			>
 				{ display }
 			</CellShell>
