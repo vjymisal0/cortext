@@ -37,4 +37,11 @@ final class RowFormatContext {
 	 * @var array<int, array{relation_field_id: int, target_field_id: int, aggregator: string, invalid: bool}>
 	 */
 	public array $rollup_field_meta = array();
+
+	/**
+	 * Whether the rows are read for the web (`context=view`).
+	 *
+	 * @var bool
+	 */
+	public bool $public_view = false;
 }
