@@ -75,7 +75,7 @@ function typeLabel( type ) {
 	return FORMULA_TYPE_LABELS[ type ] ?? fieldTypeLabel( type ) ?? type;
 }
 
-const UNSUPPORTED_FIELD_REF_TYPES = new Set( [ 'relation', 'rollup' ] );
+const UNSUPPORTED_FIELD_REF_TYPES = new Set( [ 'rollup' ] );
 
 const OPERATORS = [
 	'+',
@@ -823,10 +823,14 @@ const FORMULA_FUNCTIONS = [
 		),
 	} ),
 	formulaFunction( {
-		signature: 'id()',
+		signature: 'id(document)',
+		insertText: 'id()',
 		type: 'text',
 		category: 'other',
-		description: __( 'The ID of this document.', 'cortext' ),
+		description: __(
+			'The ID of this document, or of a linked one.',
+			'cortext'
+		),
 	} ),
 ];
 
@@ -1454,6 +1458,14 @@ function FormulaReference() {
 					) }
 				/>
 				<FormulaReferenceRow
+					code={ 'current.prop("Age")' }
+					text={ __(
+						/* translators: map() and current are canonical formula names and must remain in English. */
+						'Read a property of a linked document, like the current one in map().',
+						'cortext'
+					) }
+				/>
+				<FormulaReferenceRow
 					code={ 'prop("Title")' }
 					text={ __(
 						/* translators: Title, Created, Last edited, Created by, and Last edited by are canonical formula property names and must remain in English. */
@@ -1463,7 +1475,7 @@ function FormulaReference() {
 				/>
 				<p>
 					{ __(
-						'Multi-select and files properties read as lists of text, like ["Poetry", "Essays"]. A formula that ends in a list shows its items joined with commas. Relation and rollup properties aren\'t available yet.',
+						'Multi-select and files properties read as lists of text, like ["Poetry", "Essays"]. A relation reads as a list of the linked documents. A formula that ends in a list shows its items joined with commas, and one that ends in a document shows its title. Rollup properties aren\'t available yet.',
 						'cortext'
 					) }
 				</p>

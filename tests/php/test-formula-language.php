@@ -367,9 +367,9 @@ final class Test_Formula_Language extends BaseTestCase {
 	 */
 	private function fields(): array {
 		return array(
-			self::NAME_FIELD  => Compiler::field_entry( self::NAME_FIELD, 'Name', 'text', 'text', false ),
-			self::TAGS_FIELD  => Compiler::field_entry( self::TAGS_FIELD, 'Tags', 'multiselect', 'multiselect', true ),
-			self::FILES_FIELD => Compiler::field_entry( self::FILES_FIELD, 'Files', 'files', 'files', true ),
+			self::NAME_FIELD  => Compiler::field_entry( self::NAME_FIELD, 'Name', 'text', 'text' ),
+			self::TAGS_FIELD  => Compiler::field_entry( self::TAGS_FIELD, 'Tags', 'multiselect', 'multiselect' ),
+			self::FILES_FIELD => Compiler::field_entry( self::FILES_FIELD, 'Files', 'files', 'files' ),
 		);
 	}
 }
