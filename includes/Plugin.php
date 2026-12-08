@@ -18,6 +18,7 @@ use Cortext\Block\Bookmark;
 use Cortext\Block\Callout;
 use Cortext\Block\DataView;
 use Cortext\Compat\IndexedDefaultMetadata;
+use Cortext\Compat\XmlRpcGuard;
 use Cortext\Documents\KindOfBackfill;
 use Cortext\Editor\DocumentCoverBlock;
 use Cortext\Editor\DocumentIconBlock;
@@ -76,6 +77,7 @@ final class Plugin {
 
 	public function boot(): void {
 		( new IndexedDefaultMetadata() )->register();
+		( new XmlRpcGuard() )->register();
 		( new Screen() )->register();
 		( new Document() )->register();
 		( new DocumentIdentity() )->register();
