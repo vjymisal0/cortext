@@ -267,7 +267,7 @@ function RowEditor( {
 	return (
 		<EditorProvider
 			post={ post }
-			settings={ getEditorSettings() }
+			settings={ getEditorSettings( { canCreateChild: false } ) }
 			useSubRegistry
 		>
 			<CortextLinkSuggestions />
