@@ -59,6 +59,7 @@ use Cortext\Rest\SampleContentController;
 use Cortext\Rest\SidebarTreePreferencesController;
 use Cortext\Rest\TourController;
 use Cortext\Rest\TraitsController;
+use Cortext\Rest\VisibilityController;
 use Cortext\Rest\WorkspaceHomeController;
 use Cortext\Taxonomy\MentionTaxonomy;
 use Cortext\Taxonomy\TraitTaxonomy;
@@ -121,6 +122,7 @@ final class Plugin {
 		( new SidebarTreePreferencesController() )->register();
 		( new TourController() )->register();
 		( new TraitsController() )->register();
+		( new VisibilityController() )->register();
 		( new WorkspaceHomeController() )->register();
 		( new NotionController() )->register();
 		( new NotionExportController() )->register();
