@@ -1,6 +1,7 @@
 import apiFetch from '@wordpress/api-fetch';
 import { Notice } from '@wordpress/components';
 import { DataViews } from '@wordpress/dataviews/wp';
+import { useEntityRecord } from '@wordpress/core-data';
 import { useDispatch } from '@wordpress/data';
 import {
 	useCallback,
@@ -14,6 +15,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	box as archiveIcon,
 	copy,
+	globe,
 	lock,
 	people as peopleIcon,
 	starEmpty,
@@ -129,6 +131,7 @@ import {
 } from '../documents/actions';
 import { duplicateDocumentRecord } from '../documents/mutations';
 import { canEditRow } from '../documents/readOnly';
+import { isPublicWebAffordancesEnabled } from '../settings';
 import { openDocumentVisibility } from './DocumentVisibilityHost';
 import {
 	afterDocumentTrash,
@@ -1279,6 +1282,44 @@ export default function CollectionDataViews( {
 		]
 	);
 
+	// Publishing rows one by one only matters when the collection shows just
+	// the rows published that way.
+	const { record: collectionRecord } = useEntityRecord(
+		'postType',
+		'crtxt_document',
+		collectionId ?? 0,
+		{ enabled: Boolean( collectionId ) }
+	);
+	const canPublishRows =
+		isPublicWebAffordancesEnabled() &&
+		collectionRecord?.meta?.cortext_public_rows === 'published';
+	const setRowsPublished = useCallback(
+		async ( items, publish ) => {
+			try {
+				await Promise.all(
+					( items ?? [] ).map( ( item ) =>
+						saveEntityRecord(
+							'postType',
+							'crtxt_document',
+							{
+								id: item.id,
+								status: publish ? 'publish' : 'private',
+							},
+							{ throwOnError: true }
+						)
+					)
+				);
+			} catch ( publishError ) {
+				setRowActionError(
+					publishError?.message ??
+						__( "Couldn't change who can see this row.", 'cortext' )
+				);
+			}
+			notifyCollectionRowsChanged( collectionId );
+		},
+		[ collectionId, saveEntityRecord ]
+	);
+
 	const duplicateRow = useCallback(
 		async ( row ) => {
 			if ( ! collectionId || ! row?.id ) {
@@ -1726,6 +1767,32 @@ export default function CollectionDataViews( {
 			callback: ( items ) => toggleRowFavorite( items?.[ 0 ] ),
 		} );
 		actions.push( {
+			id: 'publish-row',
+			label: __( 'Publish', 'cortext' ),
+			icon: globe,
+			supportsBulk: true,
+			context: 'single',
+			isEligible: ( item ) =>
+				canPublishRows &&
+				canEditRow( item ) &&
+				! item?.cortext_frozen &&
+				item?.status !== 'publish',
+			callback: ( items ) => setRowsPublished( items, true ),
+		} );
+		actions.push( {
+			id: 'unpublish-row',
+			label: __( 'Make private', 'cortext' ),
+			icon: lock,
+			supportsBulk: true,
+			context: 'single',
+			isEligible: ( item ) =>
+				canPublishRows &&
+				canEditRow( item ) &&
+				! item?.cortext_frozen &&
+				item?.status === 'publish',
+			callback: ( items ) => setRowsPublished( items, false ),
+		} );
+		actions.push( {
 			id: 'row-visibility',
 			label: __( 'Who can see this document?', 'cortext' ),
 			icon: peopleIcon,
@@ -1779,11 +1846,13 @@ export default function CollectionDataViews( {
 		return actions;
 	}, [
 		areFavoriteActionsDisabled,
+		canPublishRows,
 		duplicateRow,
 		isRowFavorite,
 		openRowInMode,
 		requestArchiveRows,
 		requestDeleteRows,
+		setRowsPublished,
 		toggleRowFavorite,
 		toggleRowFreeze,
 	] );
